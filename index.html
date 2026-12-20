@@ -1414,12 +1414,20 @@ function buildExportFloor(){
   return h;
 }
 function cleanName(){return (state.evtName||'ผังโต๊ะจีน').replace(/[\\/:*?"<>|]/g,'_');}
+function browserDownload(filename,blob){ // ดาวน์โหลดแบบเบราว์เซอร์มาตรฐาน (ใช้ได้ทุกเว็บ)
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download=filename;a.rel='noopener';document.body.appendChild(a);a.click();
+  setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},150);
+}
 async function saveFile(filename,blob){
-  if(typeof claude==='undefined'||!claude.use){toast('การบันทึกไฟล์ใช้ได้เมื่อเปิดผังในแอป Claude');return;}
-  const downloads=await claude.use('downloads');
-  if(!downloads){toast('บันทึกไฟล์ไม่ได้ในมุมมองนี้ (ต้องเป็นเจ้าของผัง)');return;}
-  try{await downloads.save({filename,data:blob});toast('บันทึก “'+filename+'” แล้ว');}
-  catch(e){const c=e&&e.code;toast(c==='declined'?'ยกเลิกการบันทึก':('บันทึกไม่สำเร็จ'+(c?(' ('+c+')'):'')));}
+  // ในแอป Claude (artifact) ใช้ระบบดาวน์โหลดของแอป; บนเว็บทั่วไป (เช่น GitHub Pages) ใช้ดาวน์โหลดเบราว์เซอร์
+  if(typeof claude!=='undefined'&&claude.use){
+    try{const downloads=await claude.use('downloads');
+      if(downloads){await downloads.save({filename,data:blob});toast('บันทึก “'+filename+'” แล้ว');return;}
+    }catch(e){if(e&&e.code==='declined'){toast('ยกเลิกการบันทึก');return;}}  // ข้อผิดพลาดอื่น → ลองดาวน์โหลดเบราว์เซอร์แทน
+  }
+  try{browserDownload(filename,blob);toast('ดาวน์โหลด “'+filename+'” แล้ว');}
+  catch(e){toast('บันทึกไฟล์ไม่สำเร็จ');}
 }
 async function renderFloorCanvas(){
   if(typeof html2canvas==='undefined'){toast('ไลบรารียังโหลดไม่เสร็จ ลองอีกครั้ง');return null;}
