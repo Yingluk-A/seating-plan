@@ -375,6 +375,7 @@
       <span class="field"><span class="lbl">นักแสดง</span><input type="number" id="perfTables" min="0" max="20" value="1"></span>
       <span class="field"><span class="lbl">ผู้บริหาร (ว่าง)</span><input type="number" id="execTables" min="0" max="20" value="0" title="ผู้บริหารไม่จัดอัตโนมัติ — กำหนดจำนวนโต๊ะว่างไว้ แล้วจัดคนเอง"></span>
       <span class="field"><span class="lbl">สำรอง</span><input type="number" id="resTables" min="0" max="30" value="3"></span>
+      <button class="ghost" id="btnCloseSettings" title="ปิดแถบตั้งค่า">✕ ปิด</button>
     </div>
   </div>
 
@@ -1732,6 +1733,7 @@ document.addEventListener('keydown',e=>{
   else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo();}
 });
 document.getElementById('btnSettings').onclick=e=>{const s=document.getElementById('tbSettings');const open=s.style.display==='none';s.style.display=open?'flex':'none';e.currentTarget.innerHTML=open?'⚙️ ตั้งค่าโต๊ะพิเศษ ▴':'⚙️ ตั้งค่าโต๊ะพิเศษ ▾';};
+document.getElementById('btnCloseSettings').onclick=()=>{document.getElementById('tbSettings').style.display='none';const bs=document.getElementById('btnSettings');if(bs)bs.innerHTML='⚙️ ตั้งค่าโต๊ะพิเศษ ▾';};
 // เมนูย่อยแบบกดเปิด (dropdown)
 document.querySelectorAll('.tb-menu-btn').forEach(btn=>{
   btn.onclick=e=>{e.stopPropagation();const m=btn.closest('.tb-menu');const wasOpen=m.classList.contains('open');
