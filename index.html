@@ -81,8 +81,12 @@
   .menu-sub:empty{padding:0;margin-top:2px}
   .toolbar button.icon{padding:7px 9px;font-size:15px;line-height:1}
   .tb-hint{background:#fff7ef;border:1px solid var(--accent2);border-left:4px solid var(--accent);
-    border-radius:10px;padding:8px 13px;margin-bottom:12px;font-size:13px;color:#7a3410}
+    border-radius:10px;padding:8px 13px;margin-bottom:12px;font-size:13px;color:#7a3410;display:flex;align-items:center;gap:10px}
+  .tb-hint span{flex:1}
   .tb-hint b{color:var(--accent2)}
+  .hint-x{background:transparent;border:none;color:#7a3410;cursor:pointer;font-size:14px;padding:2px 7px;border-radius:6px;flex:none}
+  .hint-x:hover{background:rgba(255,255,255,.7)}
+  .floorctl{display:flex;justify-content:flex-end;margin:6px 0 0}
   .tb-settings{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-basis:100%;padding-top:9px;margin-top:3px;border-top:1px solid var(--line2)}
   .field{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
   .field input{width:44px;padding:5px 7px}
@@ -379,13 +383,14 @@
     </div>
   </div>
 
-  <div class="tb-hint no-print">💡 <b>เริ่มใช้งาน 3 ขั้น:</b> &nbsp;①&nbsp;กด <b>📋 รายชื่อ → อัปโหลดไฟล์</b> &nbsp;→&nbsp; ②&nbsp;กด <b>⚙️ จัดผังอัตโนมัติ</b> &nbsp;→&nbsp; ③&nbsp;กด <b>📤 ส่งออก / พิมพ์</b> &nbsp;·&nbsp; ปรับผังเองได้ด้วยการ<b>ลากโต๊ะ</b> หรือ<b>ลากรายชื่อ</b></div>
+  <div class="tb-hint no-print" id="tbHint"><span>💡 <b>เริ่มใช้งาน 3 ขั้น:</b> &nbsp;①&nbsp;กด <b>📋 รายชื่อ → อัปโหลดไฟล์</b> &nbsp;→&nbsp; ②&nbsp;กด <b>⚙️ จัดผังอัตโนมัติ</b> &nbsp;→&nbsp; ③&nbsp;กด <b>📤 ส่งออก / พิมพ์</b> &nbsp;·&nbsp; ปรับผังเองได้ด้วยการ<b>ลากโต๊ะ</b> หรือ<b>ลากรายชื่อ</b></span><button class="hint-x" id="btnHintClose" title="ปิดคำแนะนำ">✕</button></div>
 
   <div class="legend" id="legend"></div>
 
   <div class="layout">
     <div class="floorwrap" id="floorArea">
       <div class="stage">▲ เวที / โต๊ะประธาน ▲</div>
+      <div class="floorctl no-print"><button class="sm ghost" id="btnFit" title="สลับย่อผังให้พอดีความกว้างจอ / ขนาดเต็ม">🖥️ พอดีจอ</button></div>
       <div class="zonecaption">
         <span><i style="background:var(--front);border:1px solid var(--frontln)"></i>ด้านหน้า (ผู้เกษียณ · ผู้บริหาร)</span>
         <span><i style="background:var(--panel);border:1px solid var(--line)"></i>คณะ / หน่วยงาน</span>
@@ -1020,7 +1025,21 @@ function renderFloor(){
       const dtid=e.dataTransfer.getData('tid');if(!dtid)return;
       dropOnGap(dtid, parseInt(el.dataset.pos,10)||0, parseInt(el.dataset.side,10)||0);  // วางลงช่องว่าง → ต่อท้ายฝั่งนั้น
     };});
+  fitFloor();
 }
+// ย่อผังให้พอดีความกว้างจอ (ไม่ต้องเลื่อนซ้ายขวา) — สลับเปิด/ปิดได้
+let fitMode=(localStorage.getItem('seatplan_fit')!=='0');
+function fitFloor(){
+  const grid=document.querySelector('.gridwrap');if(!grid)return;
+  grid.style.zoom='1';
+  if(!fitMode)return;
+  const par=grid.parentElement, cs=getComputedStyle(par);
+  const pad=parseFloat(cs.paddingLeft||0)+parseFloat(cs.paddingRight||0);
+  const avail=par.clientWidth-pad-4, natural=grid.scrollWidth;   // หักขอบ + กันเศษ
+  if(natural>avail&&avail>0)grid.style.zoom=(avail/natural).toFixed(4);
+}
+let _fitTimer=null;
+window.addEventListener('resize',()=>{clearTimeout(_fitTimer);_fitTimer=setTimeout(fitFloor,120);});
 
 function tableNumber(tid){const flat=orderedTables();const i=flat.findIndex(t=>t.id===tid);return i<0?'?':i+1;}
 
@@ -1734,6 +1753,13 @@ document.addEventListener('keydown',e=>{
 });
 document.getElementById('btnSettings').onclick=e=>{const s=document.getElementById('tbSettings');const open=s.style.display==='none';s.style.display=open?'flex':'none';e.currentTarget.innerHTML=open?'⚙️ ตั้งค่าโต๊ะพิเศษ ▴':'⚙️ ตั้งค่าโต๊ะพิเศษ ▾';};
 document.getElementById('btnCloseSettings').onclick=()=>{document.getElementById('tbSettings').style.display='none';const bs=document.getElementById('btnSettings');if(bs)bs.innerHTML='⚙️ ตั้งค่าโต๊ะพิเศษ ▾';};
+// ปิดแถบคำแนะนำเริ่มใช้งาน (จำไว้)
+(function(){const h=document.getElementById('tbHint');if(h&&localStorage.getItem('seatplan_hint')==='0')h.style.display='none';})();
+document.getElementById('btnHintClose').onclick=()=>{document.getElementById('tbHint').style.display='none';try{localStorage.setItem('seatplan_hint','0');}catch(e){}};
+// สลับโหมดย่อพอดีจอ / ขนาดเต็ม
+function updateFitBtn(){const b=document.getElementById('btnFit');if(b)b.innerHTML=fitMode?'🖥️ พอดีจอ: เปิด':'🔍 ขนาดเต็ม';}
+document.getElementById('btnFit').onclick=()=>{fitMode=!fitMode;try{localStorage.setItem('seatplan_fit',fitMode?'1':'0');}catch(e){}updateFitBtn();fitFloor();};
+updateFitBtn();
 // เมนูย่อยแบบกดเปิด (dropdown)
 document.querySelectorAll('.tb-menu-btn').forEach(btn=>{
   btn.onclick=e=>{e.stopPropagation();const m=btn.closest('.tb-menu');const wasOpen=m.classList.contains('open');
