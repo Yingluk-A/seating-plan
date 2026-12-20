@@ -76,6 +76,9 @@
   .tb-menu-pop button{width:100%;justify-content:flex-start;text-align:left;background:transparent!important;
     border:1px solid transparent!important;padding:9px 11px;border-radius:8px;font-size:13.5px}
   .tb-menu-pop button:hover{background:var(--bg)!important}
+  .tb-menu-pop button[data-addtype]{padding:6px 11px 6px 16px;font-size:13px}
+  .menu-sub{font-size:11px;font-weight:700;color:var(--muted);padding:7px 11px 3px;border-top:1px solid var(--line2);margin-top:3px}
+  .menu-sub:empty{padding:0;margin-top:2px}
   .toolbar button.icon{padding:7px 9px;font-size:15px;line-height:1}
   .tb-hint{background:#fff7ef;border:1px solid var(--accent2);border-left:4px solid var(--accent);
     border-radius:10px;padding:8px 13px;margin-bottom:12px;font-size:13px;color:#7a3410}
@@ -336,8 +339,18 @@
       <button class="tb-menu-btn" data-menu>🪑 จัดการโต๊ะ ▾</button>
       <div class="tb-menu-pop">
         <button id="btnSeatWaiting">🪑 จัดเฉพาะคนรอจัดโต๊ะ (คงผังเดิม)</button>
-        <button id="btnAddTable">＋ เพิ่มโต๊ะว่าง</button>
         <button id="btnCheck">✅ ตรวจความเรียบร้อย</button>
+        <div class="menu-sub">＋ เพิ่มโต๊ะว่าง (เลือกประเภท)</div>
+        <button data-addtype="">· โต๊ะว่างทั่วไป</button>
+        <button data-addtype="ผู้บริหาร (ม.)">· ผู้บริหาร (ม.)</button>
+        <button data-addtype="ผู้เกษียณ">· ผู้เกษียณ</button>
+        <button data-addtype="ประชาสัมพันธ์">· ประชาสัมพันธ์ / ช่างภาพ</button>
+        <button data-addtype="พิธีกร">· พิธีกร</button>
+        <button data-addtype="HRM">· HRM</button>
+        <button data-addtype="HRD">· HRD</button>
+        <button data-addtype="อิสลาม">· อิสลาม (ฮาลาล)</button>
+        <button data-addtype="สำรอง">· สำรอง</button>
+        <div class="menu-sub"></div>
         <button id="btnSettings">⚙️ ตั้งค่าโต๊ะพิเศษ ▾</button>
       </div>
     </div>
@@ -700,13 +713,19 @@ function tableGroups(t){const seen=[];const c={};
   return seen.map(g=>({g,n:c[g]}));}
 function autoLabel(t){
   if(t.label) return t.label;
-  if(!t.seats.length) return t.kind==='reserve'?'สำรอง':t.kind==='student'?'นักศึกษาช่วยงาน':t.kind==='performer'?'นักแสดง':t.kind==='exec'?'ผู้บริหาร (รอจัดเอง)':'โต๊ะว่าง';
+  if(!t.seats.length){
+    if(t.group) return disp(t.group)+' (รอจัดคน)';
+    return t.kind==='reserve'?'สำรอง':t.kind==='student'?'นักศึกษาช่วยงาน':t.kind==='performer'?'นักแสดง':t.kind==='exec'?'ผู้บริหาร (รอจัดเอง)':'โต๊ะว่าง';
+  }
   const gs=tableGroups(t);
   if(gs.length===1) return disp(gs[0].g);
   return gs.map(x=>disp(x.g)+'('+x.n+')').join('+');
 }
 function tableColor(t){
-  if(!t.seats.length) return t.kind==='reserve'?'#94a3b8':t.kind==='student'?SPECIAL_COLORS['นักศึกษาช่วยงาน']:t.kind==='performer'?SPECIAL_COLORS['นักแสดง']:t.kind==='exec'?SPECIAL_COLORS['ผู้บริหาร (ม.)']:'#cbd5e1';
+  if(!t.seats.length){
+    if(t.group) return groupColor(t.group);
+    return t.kind==='reserve'?'#94a3b8':t.kind==='student'?SPECIAL_COLORS['นักศึกษาช่วยงาน']:t.kind==='performer'?SPECIAL_COLORS['นักแสดง']:t.kind==='exec'?SPECIAL_COLORS['ผู้บริหาร (ม.)']:'#cbd5e1';
+  }
   const gs=tableGroups(t);
   return gs.length===1?groupColor(gs[0].g):'#8a8f9a';
 }
@@ -908,6 +927,7 @@ function isIslamTable(t){return !!(t.seats&&t.seats.length&&state.groupOf[t.seat
 function groupOfTable(t){return t.seats&&t.seats.length?state.groupOf[t.seats[0]]:null;}
 function isSpecialTable(t){ // กลุ่มพิเศษที่มีสีเฉพาะ (ไม่ใช่คณะ/หน่วยงานทั่วไป)
   if(t.kind==='exec'||t.kind==='performer'||t.kind==='student')return true;
+  if(t.group&&SPECIAL_COLORS[t.group])return true;
   const g=groupOfTable(t);return !!(g&&SPECIAL_COLORS[g]);}
 function facultyOfTable(t){const p=t.seats&&t.seats.length?byId[t.seats[0]]:null;return p?(p.parentKey||'?'):'?';}
 // กำหนด "ฝั่ง" (0=ซ้าย, 1=ขวา) ให้โต๊ะที่ยังไม่มีฝั่ง — จัดหน่วยงานเป็นกลุ่มลงฝั่งที่เบากว่า (คงฝั่งเดิมของโต๊ะที่กำหนดไว้แล้ว)
@@ -924,6 +944,7 @@ function assignSides(){
 }
 // คีย์จัดกลุ่ม: กลุ่มพิเศษใช้ชื่อกลุ่ม, ที่เหลือใช้หน่วยงานหลัก (parentKey) → หน่วยงานเดียวกันรวมเป็นก้อนเดียวเสมอ
 function pkOf(t){
+  if(t.group)return 'g:'+t.group;                                   // โต๊ะว่างที่ตั้งกลุ่มไว้
   if(t.kind==='exec'||t.kind==='performer'||t.kind==='student'||t.kind==='reserve')return 'k:'+t.kind;
   const g=groupOfTable(t); if(g&&SPECIAL_COLORS[g])return 'g:'+g;
   return 'f:'+facultyOfTable(t);
@@ -1181,7 +1202,18 @@ async function deletePerson(pid){const p=byId[pid];const nm=p?dispName(p):'';
   PEOPLE=PEOPLE.filter(x=>x.id!==pid);rebuild();
   save();render();toast('ลบ “'+nm+'” ออกจากระบบแล้ว');}
 function addTableAfter(tid){const idx=state.tables.findIndex(x=>x.id===tid);const ref=state.tables[idx];  state.tables.splice(idx+1,0,{id:"T"+(state.nextTable++),label:"",seats:[],section:ref.section||'MIDDLE',kind:''});save();render();}
-function addTableEnd(){state.tables.push({id:"T"+(state.nextTable++),label:"",seats:[],section:'MIDDLE',kind:''});save();render();}
+function addTableEnd(){addEmptyTable('');}
+// เพิ่มโต๊ะว่างตามประเภท — ได้สี/ป้าย/โซนถูกต้อง แล้วลากคนมาวางได้
+const FRONT_GROUPS=['ผู้บริหาร (ม.)','ผู้เกษียณ','ประชาสัมพันธ์','พิธีกร','นักแสดง','ผู้ทรงคุณวุฒิ'];
+const BACK_GROUPS=['HRM','HRD','ทีมงาน','นักศึกษาช่วยงาน'];
+function addEmptyTable(group){
+  let section='MIDDLE',kind='',g='';
+  if(group==='สำรอง'){kind='reserve';section='BACK';}
+  else if(group){g=group;section=FRONT_GROUPS.includes(group)?'FRONT':BACK_GROUPS.includes(group)?'BACK':'MIDDLE';}
+  const t={id:"T"+(state.nextTable++),label:"",seats:[],section,kind,group:g};
+  state.tables.push(t);selTable=t.id;save();render();
+  toast('เพิ่มโต๊ะ '+(group?disp(group):'ว่าง')+' แล้ว — ลากรายชื่อมาวางได้เลย');
+}
 
 let editTableId=null;
 function openTableEdit(tid){editTableId=tid;const t=state.tables.find(x=>x.id===tid);
@@ -1689,7 +1721,7 @@ document.getElementById('aPrefix').onchange=e=>{const o=document.getElementById(
   const on=(e.target.value==='__other__');o.style.display=on?'block':'none';if(on)o.focus();};
 document.getElementById('btnGroup').onclick=()=>{document.getElementById('gSearch').value='';renderGSearch();openModal('mGroup');};
 document.getElementById('gSearch').oninput=renderGSearch;
-document.getElementById('btnAddTable').onclick=addTableEnd;
+document.querySelectorAll('[data-addtype]').forEach(btn=>btn.onclick=()=>addEmptyTable(btn.dataset.addtype));
 document.getElementById('btnUndo').onclick=undo;
 document.getElementById('btnRedo').onclick=redo;
 document.addEventListener('keydown',e=>{
