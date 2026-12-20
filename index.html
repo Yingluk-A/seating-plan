@@ -61,9 +61,25 @@
   .stat b{font-size:17px;display:block;line-height:1.1}
   .stat span{font-size:11px;color:var(--muted)}
   .toolbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;background:var(--panel);
-    border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;box-shadow:var(--shadow);margin-bottom:12px}
-  .toolbar button{padding:6px 10px;font-size:13px}
+    border:1px solid var(--line);border-radius:var(--radius);padding:8px 10px;box-shadow:var(--shadow);margin-bottom:8px}
+  .toolbar button{padding:7px 11px;font-size:13px}
   .toolbar .sep{width:1px;height:22px;background:var(--line);margin:0 3px}
+  .toolbar .spacer{flex:1 1 auto}
+  /* เมนูย่อยแบบกดเปิด (dropdown) */
+  .tb-menu{position:relative;display:inline-block}
+  .tb-menu-btn{background:var(--bg)!important;font-weight:600}
+  .tb-menu.open .tb-menu-btn{border-color:var(--accent);color:var(--accent)}
+  .tb-menu-pop{position:absolute;top:calc(100% + 5px);left:0;z-index:60;background:var(--panel);
+    border:1px solid var(--line);border-radius:11px;box-shadow:0 10px 28px rgba(0,0,0,.14);
+    padding:6px;display:none;flex-direction:column;gap:3px;min-width:230px}
+  .tb-menu.open .tb-menu-pop{display:flex}
+  .tb-menu-pop button{width:100%;justify-content:flex-start;text-align:left;background:transparent!important;
+    border:1px solid transparent!important;padding:9px 11px;border-radius:8px;font-size:13.5px}
+  .tb-menu-pop button:hover{background:var(--bg)!important}
+  .toolbar button.icon{padding:7px 9px;font-size:15px;line-height:1}
+  .tb-hint{background:#fff7ef;border:1px solid var(--accent2);border-left:4px solid var(--accent);
+    border-radius:10px;padding:8px 13px;margin-bottom:12px;font-size:13px;color:#7a3410}
+  .tb-hint b{color:var(--accent2)}
   .tb-settings{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex-basis:100%;padding-top:9px;margin-top:3px;border-top:1px solid var(--line2)}
   .field{display:inline-flex;align-items:center;gap:5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px 8px}
   .field input{width:44px;padding:5px 7px}
@@ -308,21 +324,35 @@
 
   <div class="toolbar no-print">
     <button class="primary" id="btnAuto">⚙️ จัดผังอัตโนมัติ</button>
-    <button id="btnSeatWaiting">🪑 จัดเฉพาะคนรอจัดโต๊ะ</button>
-    <button id="btnAddTable">＋ เพิ่มโต๊ะว่าง</button>
-    <button id="btnCheck">✅ ตรวจผัง</button>
-    <button id="btnUndo" class="ghost" disabled title="ย้อนกลับ (Ctrl+Z)">↶ ย้อนกลับ</button>
-    <button id="btnRedo" class="ghost" disabled title="ทำซ้ำ (Ctrl+Y / Ctrl+Shift+Z)">↷ ทำซ้ำ</button>
-    <div class="sep"></div>
-    <button id="btnUpload">📤 อัปโหลดไฟล์ใหม่</button>
-    <button id="btnAppend">➕ เพิ่มรายชื่อ</button>
-    <button id="btnAdd">＋ เพิ่มผู้เข้าร่วม</button>
-    <button id="btnFind">🔍 หาคน</button>
-    <button id="btnGroup">👥 ค้นหา / ย้ายกลุ่ม</button>
-    <div class="sep"></div>
+    <div class="tb-menu">
+      <button class="tb-menu-btn" data-menu>📋 รายชื่อ ▾</button>
+      <div class="tb-menu-pop">
+        <button id="btnUpload">📤 อัปโหลดไฟล์ใหม่ (แทนที่ทั้งหมด)</button>
+        <button id="btnAppend">➕ เพิ่มรายชื่อจากไฟล์</button>
+        <button id="btnAdd">＋ เพิ่มผู้เข้าร่วมทีละคน</button>
+      </div>
+    </div>
+    <div class="tb-menu">
+      <button class="tb-menu-btn" data-menu>🪑 จัดการโต๊ะ ▾</button>
+      <div class="tb-menu-pop">
+        <button id="btnSeatWaiting">🪑 จัดเฉพาะคนรอจัดโต๊ะ (คงผังเดิม)</button>
+        <button id="btnAddTable">＋ เพิ่มโต๊ะว่าง</button>
+        <button id="btnCheck">✅ ตรวจความเรียบร้อย</button>
+        <button id="btnSettings">⚙️ ตั้งค่าโต๊ะพิเศษ ▾</button>
+      </div>
+    </div>
+    <div class="tb-menu">
+      <button class="tb-menu-btn" data-menu>🔍 ค้นหา ▾</button>
+      <div class="tb-menu-pop">
+        <button id="btnFind">🔍 หาคน (ดูว่าอยู่โต๊ะไหน)</button>
+        <button id="btnGroup">👥 ค้นหา / ย้ายกลุ่ม</button>
+      </div>
+    </div>
     <button id="btnExport">📤 ส่งออก / พิมพ์</button>
-    <button id="btnSettings" class="ghost">⚙️ ตั้งค่าโต๊ะ ▾</button>
-    <button class="ghost" id="btnReset">↺ ล้างทั้งหมด</button>
+    <div class="spacer"></div>
+    <button id="btnUndo" class="icon ghost" disabled title="ย้อนกลับ (Ctrl+Z)">↶</button>
+    <button id="btnRedo" class="icon ghost" disabled title="ทำซ้ำ (Ctrl+Y / Ctrl+Shift+Z)">↷</button>
+    <button class="ghost" id="btnReset" title="ล้างข้อมูลทั้งหมดแล้วเริ่มใหม่">↺ ล้างทั้งหมด</button>
     <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display:none">
     <input type="file" id="appendInput" accept=".xlsx,.xls,.csv" style="display:none">
     <div class="tb-settings" id="tbSettings" style="display:none">
@@ -334,6 +364,8 @@
       <span class="field"><span class="lbl">สำรอง</span><input type="number" id="resTables" min="0" max="30" value="3"></span>
     </div>
   </div>
+
+  <div class="tb-hint no-print">💡 <b>เริ่มใช้งาน 3 ขั้น:</b> &nbsp;①&nbsp;กด <b>📋 รายชื่อ → อัปโหลดไฟล์</b> &nbsp;→&nbsp; ②&nbsp;กด <b>⚙️ จัดผังอัตโนมัติ</b> &nbsp;→&nbsp; ③&nbsp;กด <b>📤 ส่งออก / พิมพ์</b> &nbsp;·&nbsp; ปรับผังเองได้ด้วยการ<b>ลากโต๊ะ</b> หรือ<b>ลากรายชื่อ</b></div>
 
   <div class="legend" id="legend"></div>
 
@@ -1659,7 +1691,17 @@ document.addEventListener('keydown',e=>{
   if(k==='z'&&!e.shiftKey){e.preventDefault();undo();}
   else if((k==='z'&&e.shiftKey)||k==='y'){e.preventDefault();redo();}
 });
-document.getElementById('btnSettings').onclick=e=>{const s=document.getElementById('tbSettings');const open=s.style.display==='none';s.style.display=open?'flex':'none';e.currentTarget.innerHTML=open?'⚙️ ตั้งค่าโต๊ะ ▴':'⚙️ ตั้งค่าโต๊ะ ▾';};
+document.getElementById('btnSettings').onclick=e=>{const s=document.getElementById('tbSettings');const open=s.style.display==='none';s.style.display=open?'flex':'none';e.currentTarget.innerHTML=open?'⚙️ ตั้งค่าโต๊ะพิเศษ ▴':'⚙️ ตั้งค่าโต๊ะพิเศษ ▾';};
+// เมนูย่อยแบบกดเปิด (dropdown)
+document.querySelectorAll('.tb-menu-btn').forEach(btn=>{
+  btn.onclick=e=>{e.stopPropagation();const m=btn.closest('.tb-menu');const wasOpen=m.classList.contains('open');
+    document.querySelectorAll('.tb-menu.open').forEach(x=>x.classList.remove('open'));
+    if(!wasOpen)m.classList.add('open');};
+});
+document.querySelectorAll('.tb-menu-pop button').forEach(b=>b.addEventListener('click',()=>{
+  setTimeout(()=>document.querySelectorAll('.tb-menu.open').forEach(x=>x.classList.remove('open')),0);
+}));
+document.addEventListener('click',()=>document.querySelectorAll('.tb-menu.open').forEach(x=>x.classList.remove('open')));
 document.getElementById('btnUpload').onclick=()=>document.getElementById('fileInput').click();
 document.getElementById('fileInput').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)handleFile(f);e.target.value='';};
 document.getElementById('btnAppend').onclick=()=>document.getElementById('appendInput').click();
